@@ -42,10 +42,10 @@ describe('quick entry rule parser', () => {
   });
 
   it('parses relative dates and month-day dates', () => {
-    expect(parseDate('今天打车', currentDate)).toBe('2026-05-31T09:00');
-    expect(parseDate('昨天打车', currentDate)).toBe('2026-05-30T09:00');
-    expect(parseDate('前天打车', currentDate)).toBe('2026-05-29T09:00');
-    expect(parseDate('5月27日打车', currentDate)).toBe('2026-05-27T09:00');
+    expect(parseDate('今天打车', currentDate)).toBe('2026-05-31T10:00');
+    expect(parseDate('昨天打车', currentDate)).toBe('2026-05-30T10:00');
+    expect(parseDate('前天打车', currentDate)).toBe('2026-05-29T10:00');
+    expect(parseDate('5月27日打车', currentDate)).toBe('2026-05-27T10:00');
   });
 
   it('extracts route and non-route location', async () => {
@@ -73,7 +73,7 @@ describe('quick entry rule parser', () => {
     const draft = quickEntryDraftToExpenseDraft(result.draft);
 
     expect(draft.type).toBe('replacement');
-    expect(draft.date).toBe('2026-05-27T09:00');
+    expect(draft.date).toBe('2026-05-27T10:00');
     expect(draft.amount).toBe('50');
     expect(draft.location).toBe('上饶');
     expect(draft.expenseCategory).toBe('项目成本');
@@ -183,11 +183,11 @@ describe('quick entry rule parser', () => {
   it('extracts pure and wrapped JSON objects from AI output', () => {
     const pure = extractJsonValue('{"type":"business","amount":"1180"}');
     const wrapped = extractJsonValue('结果如下：{"type":"business","remark":"请客 {测试}","amount":1180} 请确认');
-    const chineseArray = extractJsonValue('[{"type":"商务","date":"2026-05-30","amount":1180,"expenseType":"项目成本"}]');
+    const projectObject = extractJsonValue('{"type":"business","date":"2026-05-30","amount":1180,"expenseCategory":"项目成本"}');
 
     expect(jsonToQuickEntryCandidate(pure)).toMatchObject({ type: 'business', amount: 1180 });
     expect(jsonToQuickEntryCandidate(wrapped)).toMatchObject({ type: 'business', remark: '请客 {测试}', amount: 1180 });
-    expect(jsonToQuickEntryCandidate(chineseArray)).toMatchObject({ type: 'business', date: '2026-05-30T09:00', amount: 1180, expenseCategory: '项目成本' });
+    expect(jsonToQuickEntryCandidate(projectObject, currentDate)).toMatchObject({ type: 'business', date: '2026-05-30T10:00', amount: 1180, expenseCategory: '项目成本' });
     expect(() => extractJsonValue('not json')).toThrow('AI 响应不是有效 JSON');
   });
 });

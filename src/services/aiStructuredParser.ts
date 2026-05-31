@@ -18,7 +18,7 @@ export async function parseQuickEntryWithAi(input: QuickEntryParseInput, options
     apiKey,
   });
 
-  return jsonToQuickEntryCandidate(extractJsonValue(content));
+  return jsonToQuickEntryCandidate(extractJsonValue(content), input.currentDate);
 }
 
 export function extractJsonValue(content: string): unknown {
@@ -33,10 +33,10 @@ export function extractJsonValue(content: string): unknown {
 
 export const extractJsonObject = extractJsonValue;
 
-export function jsonToQuickEntryCandidate(value: unknown): QuickEntryDraftCandidate {
+export function jsonToQuickEntryCandidate(value: unknown, currentDate?: string): QuickEntryDraftCandidate {
   if (Array.isArray(value)) {
     if (value.length === 0) throw new Error('AI JSON 数组为空');
-    return jsonToQuickEntryCandidate(value[0]);
+    return jsonToQuickEntryCandidate(value[0], currentDate);
   }
 
   if (!value || typeof value !== 'object') throw new Error('AI JSON 不是对象');
@@ -46,7 +46,7 @@ export function jsonToQuickEntryCandidate(value: unknown): QuickEntryDraftCandid
   return {
     type: typeValue(source.type),
     projectName: stringValue(source.projectName),
-    date: dateValue(source.date),
+    date: dateValue(source.date, currentDate),
     origin: stringValue(source.origin),
     destination: stringValue(source.destination),
     location: stringValue(source.location),
@@ -79,11 +79,18 @@ function stringValue(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-function dateValue(value: unknown): string {
+function dateValue(value: unknown, currentDate?: string): string {
   const text = stringValue(value).trim();
   if (!text) return '';
-  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return `${text}T09:00`;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return `${text}T${currentTime(currentDate)}`;
   return text;
+}
+
+function currentTime(currentDate?: string): string {
+  const date = currentDate ? new Date(currentDate) : new Date();
+  if (Number.isNaN(date.getTime())) return '09:00';
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 function numberValue(value: unknown): number | null {

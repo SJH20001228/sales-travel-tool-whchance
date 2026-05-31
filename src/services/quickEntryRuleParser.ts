@@ -64,7 +64,7 @@ export function parseDate(text: string, currentDate: string): string {
 
   const monthDay = text.match(/(\d{1,2})月(\d{1,2})日/);
   if (monthDay) {
-    const date = new Date(base.getFullYear(), Number(monthDay[1]) - 1, Number(monthDay[2]), 9, 0, 0, 0);
+    const date = new Date(base.getFullYear(), Number(monthDay[1]) - 1, Number(monthDay[2]), base.getHours(), base.getMinutes(), 0, 0);
     if (date.getMonth() === Number(monthDay[1]) - 1 && date.getDate() === Number(monthDay[2])) return toInputDate(date);
   }
 
@@ -128,7 +128,7 @@ function cleanPlace(value: string): string {
 function parseBaseDate(currentDate: string): Date {
   const date = new Date(currentDate);
   if (Number.isNaN(date.getTime())) return new Date();
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 9, 0, 0, 0);
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes(), 0, 0);
 }
 
 function addDays(date: Date, offset: number): Date {
