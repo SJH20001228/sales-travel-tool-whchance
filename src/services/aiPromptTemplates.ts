@@ -30,7 +30,7 @@ export function buildQuickEntrySystemPrompt(): string {
 - 酒店、住宿、宾馆 → hotel
 - 请客、吃饭、招待、会议 → business
 - 补助、补贴、出差补贴 → allowance
-- 替票、代替发票 → replacement
+- 替票、代替发票、没有发票、没有票 → replacement
 
 ## 补全规则
 1. 日期缺失 → 使用用户消息中的当前日期和当前时间
@@ -40,7 +40,7 @@ export function buildQuickEntrySystemPrompt(): string {
 5. projectName未提及 → 空字符串
 6. 打车/火车：origin/destination从路线推断，如"武汉到宜昌"→origin="武汉",destination="宜昌"
 7. 住宿/商务/补助/替票：location从描述提取
-8. expenseCategory：仅business/replacement填写，默认"项目成本"，其余空字符串
+8. expenseCategory：仅business/replacement填写，默认"商务费用"，其余空字符串
 9. remark：补充说明，无则空字符串
 
 ## 严格禁止
