@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { quickEntryDraftToExpenseDraft } from '../domain/quickEntry';
 import type { ExpenseType } from '../domain/types';
-import { extractJsonObject, jsonToQuickEntryCandidate } from './aiStructuredParser';
+import { extractJsonValue, jsonToQuickEntryCandidate } from './aiStructuredParser';
 import { parseAmount, parseDate, parseQuickEntryByRule } from './quickEntryRuleParser';
 import { parseQuickEntryText } from './quickEntryService';
 
@@ -181,11 +181,13 @@ describe('quick entry rule parser', () => {
   });
 
   it('extracts pure and wrapped JSON objects from AI output', () => {
-    const pure = extractJsonObject('{"type":"business","amount":"1180"}');
-    const wrapped = extractJsonObject('结果如下：{"type":"business","remark":"请客 {测试}","amount":1180} 请确认');
+    const pure = extractJsonValue('{"type":"business","amount":"1180"}');
+    const wrapped = extractJsonValue('结果如下：{"type":"business","remark":"请客 {测试}","amount":1180} 请确认');
+    const chineseArray = extractJsonValue('[{"type":"商务","date":"2026-05-30","amount":1180,"expenseType":"项目成本"}]');
 
     expect(jsonToQuickEntryCandidate(pure)).toMatchObject({ type: 'business', amount: 1180 });
     expect(jsonToQuickEntryCandidate(wrapped)).toMatchObject({ type: 'business', remark: '请客 {测试}', amount: 1180 });
-    expect(() => extractJsonObject('not json')).toThrow('AI 响应不是有效 JSON');
+    expect(jsonToQuickEntryCandidate(chineseArray)).toMatchObject({ type: 'business', date: '2026-05-30T09:00', amount: 1180, expenseCategory: '项目成本' });
+    expect(() => extractJsonValue('not json')).toThrow('AI 响应不是有效 JSON');
   });
 });

@@ -1,4 +1,5 @@
 import type { QuickEntryDraftCandidate, QuickEntryParseInput } from '../domain/quickEntry';
+import type { ExpenseType } from '../domain/types';
 import { requestZhipuQuickEntry } from './aiProviders/zhipuProvider';
 
 export interface AiStructuredParserOptions {
@@ -17,37 +18,72 @@ export async function parseQuickEntryWithAi(input: QuickEntryParseInput, options
     apiKey,
   });
 
-  return jsonToQuickEntryCandidate(extractJsonObject(content));
+  return jsonToQuickEntryCandidate(extractJsonValue(content));
 }
 
-export function extractJsonObject(content: string): unknown {
+export function extractJsonValue(content: string): unknown {
   try {
     return JSON.parse(content);
   } catch {
-    const jsonText = findFirstJsonObject(content);
+    const jsonText = findFirstJsonBlock(content);
     if (!jsonText) throw new Error('AI 响应不是有效 JSON');
     return JSON.parse(jsonText);
   }
 }
 
+export const extractJsonObject = extractJsonValue;
+
 export function jsonToQuickEntryCandidate(value: unknown): QuickEntryDraftCandidate {
+  if (Array.isArray(value)) {
+    if (value.length === 0) throw new Error('AI JSON 数组为空');
+    return jsonToQuickEntryCandidate(value[0]);
+  }
+
   if (!value || typeof value !== 'object') throw new Error('AI JSON 不是对象');
   const source = value as Record<string, unknown>;
+  if (source.error) throw new Error(String(source.error));
+
   return {
-    type: typeof source.type === 'string' ? (source.type as QuickEntryDraftCandidate['type']) : null,
+    type: typeValue(source.type),
     projectName: stringValue(source.projectName),
-    date: stringValue(source.date),
+    date: dateValue(source.date),
     origin: stringValue(source.origin),
     destination: stringValue(source.destination),
     location: stringValue(source.location),
     amount: numberValue(source.amount),
     remark: stringValue(source.remark),
-    expenseCategory: stringValue(source.expenseCategory),
+    expenseCategory: stringValue(source.expenseCategory) || stringValue(source.expenseType),
   };
+}
+
+function typeValue(value: unknown): ExpenseType | null {
+  if (typeof value !== 'string') return null;
+  const typeMap: Record<string, ExpenseType> = {
+    taxi: 'taxi',
+    train: 'train',
+    hotel: 'hotel',
+    business: 'business',
+    allowance: 'allowance',
+    replacement: 'replacement',
+    打车: 'taxi',
+    火车: 'train',
+    住宿: 'hotel',
+    商务: 'business',
+    补助: 'allowance',
+    替票: 'replacement',
+  };
+  return typeMap[value.trim()] ?? null;
 }
 
 function stringValue(value: unknown): string {
   return typeof value === 'string' ? value : '';
+}
+
+function dateValue(value: unknown): string {
+  const text = stringValue(value).trim();
+  if (!text) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return `${text}T09:00`;
+  return text;
 }
 
 function numberValue(value: unknown): number | null {
@@ -57,8 +93,14 @@ function numberValue(value: unknown): number | null {
   return Number.isFinite(amount) ? amount : null;
 }
 
-function findFirstJsonObject(content: string): string | null {
-  const start = content.indexOf('{');
+function findFirstJsonBlock(content: string): string | null {
+  const objectStart = content.indexOf('{');
+  const arrayStart = content.indexOf('[');
+  const starts = [objectStart, arrayStart].filter((index) => index >= 0);
+  if (starts.length === 0) return null;
+  const start = Math.min(...starts);
+  const open = content[start];
+  const close = open === '[' ? ']' : '}';
   if (start < 0) return null;
 
   let depth = 0;
@@ -79,8 +121,8 @@ function findFirstJsonObject(content: string): string | null {
     }
 
     if (char === '"') inString = true;
-    else if (char === '{') depth += 1;
-    else if (char === '}') {
+    else if (char === open) depth += 1;
+    else if (char === close) {
       depth -= 1;
       if (depth === 0) return content.slice(start, index + 1);
     }

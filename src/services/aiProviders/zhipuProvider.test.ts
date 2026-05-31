@@ -23,7 +23,7 @@ describe('zhipu provider', () => {
     expect(requestInit?.method).toBe('POST');
     expect((requestInit?.headers as Record<string, string>).Authorization).toBe('Bearer test-key');
     expect(body.model).toBe('glm-4-flash');
-    expect(body.response_format).toEqual({ type: 'json_object' });
+    expect(body.response_format).toBeUndefined();
   });
 
   it('throws readable errors for failed responses', async () => {
