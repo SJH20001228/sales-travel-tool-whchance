@@ -81,7 +81,7 @@ function parseAmountInput(value: string): number | null {
       <strong>{{ missingText }}</strong>
     </div>
     <div class="quick-draft-actions">
-      <button class="secondary-button" type="button" @click="$emit('fill', result)">填入表单</button>
+      <button class="secondary-button" type="button" @click="$emit('fill', result)">保存记录</button>
     </div>
   </div>
 </template>

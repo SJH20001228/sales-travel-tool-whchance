@@ -89,15 +89,15 @@ export const useReimbursementStore = defineStore('reimbursement', () => {
     draft.value = createEmptyDraft(type);
   }
 
-  async function saveDraft() {
+  async function saveDraft(): Promise<boolean> {
     if (monthArchived.value) {
       showToast('该月份已归档，请先取消归档');
-      return;
+      return false;
     }
     const error = validateDraft(draft.value);
     if (error) {
       showToast(error);
-      return;
+      return false;
     }
     const existing = editingRecord.value ?? undefined;
     const record = draftToRecord(draft.value, existing);
@@ -117,6 +117,7 @@ export const useReimbursementStore = defineStore('reimbursement', () => {
     draft.value = createEmptyDraft(record.type);
     quickDraftMissingFields.value = [];
     showToast(existing ? '修改已保存' : '记录已添加');
+    return true;
   }
 
   function startEdit(record: ExpenseRecord) {
@@ -151,6 +152,22 @@ export const useReimbursementStore = defineStore('reimbursement', () => {
     quickDraftMissingFields.value = quickDraft.missingFields;
     currentTab.value = 'record';
     showToast(quickDraft.missingFields.length > 0 ? '已填入表单，请补充缺失字段' : '已填入表单，请确认后保存');
+  }
+
+  async function saveDraftFromQuickEntry(quickDraft: QuickEntryDraft): Promise<boolean> {
+    if (monthArchived.value) {
+      showToast('该月份已归档，请先取消归档');
+      return false;
+    }
+    editingRecordId.value = null;
+    expandedRecordId.value = null;
+    pendingAttachments.value = [];
+    activeType.value = quickDraft.type;
+    draft.value = quickEntryDraftToExpenseDraft(quickDraft);
+    quickDraftMissingFields.value = quickDraft.missingFields;
+    const saved = await saveDraft();
+    if (!saved) currentTab.value = 'record';
+    return saved;
   }
 
   async function deleteRecord(record: ExpenseRecord) {
@@ -365,6 +382,7 @@ export const useReimbursementStore = defineStore('reimbursement', () => {
     startEdit,
     cancelEdit,
     fillDraftFromQuickEntry,
+    saveDraftFromQuickEntry,
     deleteRecord,
     toggleArchive,
     addAttachment,

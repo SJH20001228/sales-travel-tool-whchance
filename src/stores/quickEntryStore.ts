@@ -99,7 +99,23 @@ export const useQuickEntryStore = defineStore('quickEntry', () => {
 
   function fillForm(result = currentResult.value) {
     if (!result) return;
-    reimbursementStore.fillDraftFromQuickEntry(result.draft);
+    if (result.missingFields.some((field) => field === 'type' || field === 'date' || field === 'amount')) {
+      reimbursementStore.fillDraftFromQuickEntry(result.draft);
+      messages.value.push({
+        id: nextMessageId(),
+        role: 'assistant',
+        text: '缺少报销类型、日期或金额，已转到记录页补充后保存。',
+      });
+      return;
+    }
+
+    void reimbursementStore.saveDraftFromQuickEntry(result.draft).then((saved) => {
+      messages.value.push({
+        id: nextMessageId(),
+        role: 'assistant',
+        text: saved ? '记录已直接保存。' : '保存失败，已转到记录页检查字段。',
+      });
+    });
   }
 
   function updateResultDraft(result: QuickEntryParseResult, patch: QuickEntryDraftCandidate) {
