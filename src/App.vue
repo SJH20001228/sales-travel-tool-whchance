@@ -189,7 +189,10 @@ async function confirmDelete() {
       <div>
         <h1>差旅报销</h1>
       </div>
-      <div class="topbar-actions">
+    </header>
+
+    <section v-if="currentTab !== 'data'" :class="['page-controls', `page-controls-${currentTab}`]">
+      <div class="month-switcher">
         <button class="icon-button" title="上个月" @click="store.loadMonth(addMonths(currentMonth, -1))">
           <ChevronLeft :size="20" />
         </button>
@@ -198,10 +201,8 @@ async function confirmDelete() {
           <ChevronRight :size="20" />
         </button>
       </div>
-    </header>
 
-    <main>
-      <section v-if="currentTab !== 'quick'" class="summary-panel">
+      <section v-if="currentTab === 'record' || currentTab === 'calendar'" class="summary-panel">
         <div>
           <span>本月合计</span>
           <strong>{{ formatMoney(monthTotal) }}</strong>
@@ -213,22 +214,24 @@ async function confirmDelete() {
         </button>
       </section>
 
+      <nav v-if="currentTab === 'record'" class="type-tabs" aria-label="报销类型">
+        <button
+          v-for="type in EXPENSE_TYPES"
+          :key="type.key"
+          :class="{ active: activeType === type.key }"
+          @click="store.setActiveType(type.key)"
+        >
+          <span>{{ type.label }}</span>
+          <small>{{ records.filter((record) => record.type === type.key).length }}</small>
+        </button>
+      </nav>
+    </section>
+
+    <main>
       <section v-if="currentTab === 'record'" class="page-stack">
         <div v-if="monthArchived" class="notice">
           本月已归档，只读查看。若有退回记录，需要先取消整月归档，再修改记录。
         </div>
-
-        <nav class="type-tabs" aria-label="报销类型">
-          <button
-            v-for="type in EXPENSE_TYPES"
-            :key="type.key"
-            :class="{ active: activeType === type.key }"
-            @click="store.setActiveType(type.key)"
-          >
-            <span>{{ type.label }}</span>
-            <small>{{ records.filter((record) => record.type === type.key).length }}</small>
-          </button>
-        </nav>
 
         <form class="entry-form" @submit.prevent="store.saveDraft">
           <div class="form-header">
