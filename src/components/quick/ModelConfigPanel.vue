@@ -44,9 +44,9 @@ defineEmits<{
       </label>
       <label>
         API Key
-        <input :value="apiKey" type="password" placeholder="填写后在缺字段时尝试 AI 补全" autocomplete="off" @input="$emit('update:apiKey', ($event.target as HTMLInputElement).value)" />
+        <input :value="apiKey" type="password" placeholder="填写后直接使用 AI 解析" autocomplete="off" @input="$emit('update:apiKey', ($event.target as HTMLInputElement).value)" />
       </label>
-      <p class="quick-config-note">规则优先；API Key 仅保存在当前页面内存中。</p>
+      <p class="quick-config-note">无 Key 使用规则；有 Key 直接调用 AI。API Key 仅保存在当前页面内存中。</p>
     </div>
   </section>
 </template>

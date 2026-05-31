@@ -13,7 +13,7 @@ export async function parseQuickEntryText(input: QuickEntryParseInput, options: 
   const ruleResult = buildRuleResult(input.rawText, validation);
   const apiKey = input.modelConfig.apiKey?.trim();
 
-  if (!apiKey || validation.missingFields.length === 0) return ruleResult;
+  if (!apiKey) return ruleResult;
 
   try {
     const aiCandidate = await (options.aiParser ?? parseQuickEntryWithAi)(input);

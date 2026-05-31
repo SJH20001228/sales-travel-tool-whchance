@@ -28,7 +28,7 @@ export const useQuickEntryStore = defineStore('quickEntry', () => {
     {
       id: nextMessageId(),
       role: 'assistant',
-      text: '可以把报销事项像聊天一样输入。无 API Key 时使用本地规则分析；填写 API Key 后，会在规则缺字段时尝试 AI 补全。',
+      text: '可以把报销事项像聊天一样输入。无 API Key 时使用本地规则分析；填写 API Key 后直接使用 AI 解析。',
     },
   ]);
 

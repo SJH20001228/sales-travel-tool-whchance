@@ -102,7 +102,7 @@ describe('quick entry rule parser', () => {
     expect(result.missingFields).toEqual(['origin', 'destination']);
   });
 
-  it('does not call AI when rule parsing is complete', async () => {
+  it('calls AI when an API key exists even if rule parsing is complete', async () => {
     let called = false;
     const result = await parseQuickEntryText(
       {
@@ -114,13 +114,20 @@ describe('quick entry rule parser', () => {
       {
         aiParser: async () => {
           called = true;
-          return {};
+          return {
+            type: 'taxi',
+            projectName: '弋阳项目',
+            date: '2026-05-30T09:00',
+            origin: '武汉站',
+            destination: '客户现场',
+            amount: 50,
+          };
         },
       },
     );
 
-    expect(called).toBe(false);
-    expect(result.parserMode).toBe('rule');
+    expect(called).toBe(true);
+    expect(result.parserMode).toBe('ai');
     expect(result.missingFields).toEqual([]);
   });
 
