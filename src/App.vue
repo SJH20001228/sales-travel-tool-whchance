@@ -187,7 +187,6 @@ async function confirmDelete() {
   <div class="app-shell">
     <header class="topbar">
       <div>
-        <p class="eyebrow">本地优先差旅报销</p>
         <h1>差旅报销</h1>
       </div>
       <div class="topbar-actions">
