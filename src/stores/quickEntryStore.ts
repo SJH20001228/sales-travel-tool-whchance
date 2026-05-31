@@ -5,6 +5,7 @@ import { AI_MODEL_PROVIDERS, DEFAULT_AI_PROVIDER, getDefaultModelForProvider, ge
 import { parseQuickEntryText } from '../services/quickEntryService';
 import { normalizeAndValidateQuickEntry } from '../services/quickEntryValidator';
 import { useReimbursementStore } from './reimbursementStore';
+import { toInputDateTime } from '../utils/date';
 
 export interface QuickEntryMessage {
   id: string;
@@ -13,16 +14,19 @@ export interface QuickEntryMessage {
   result?: QuickEntryParseResult;
 }
 
+const MODEL_CONFIG_STORAGE_KEY = 'whchance.quickEntry.modelConfig.v1';
 let messageSequence = 0;
 
 export const useQuickEntryStore = defineStore('quickEntry', () => {
   const reimbursementStore = useReimbursementStore();
+  const savedConfig = loadSavedModelConfig();
   const inputText = ref('');
   const loading = ref(false);
   const configOpen = ref(false);
-  const provider = ref<AiProviderKey>(DEFAULT_AI_PROVIDER);
-  const model = ref(getDefaultModelForProvider(DEFAULT_AI_PROVIDER));
-  const apiKey = ref('');
+  const provider = ref<AiProviderKey>(savedConfig.provider);
+  const model = ref(savedConfig.model);
+  const apiKey = ref(savedConfig.apiKey);
+  const configSavedMessage = ref(savedConfig.apiKey ? '已加载本机保存的 API Key' : '');
   const currentResult = ref<QuickEntryParseResult | null>(null);
   const messages = ref<QuickEntryMessage[]>([
     {
@@ -38,6 +42,22 @@ export const useQuickEntryStore = defineStore('quickEntry', () => {
   function setProvider(value: string) {
     provider.value = value as AiProviderKey;
     model.value = getDefaultModelForProvider(value);
+    configSavedMessage.value = '';
+  }
+
+  function saveModelConfig() {
+    const normalizedProvider = provider.value;
+    const normalizedModel = model.value || getDefaultModelForProvider(normalizedProvider);
+    localStorage.setItem(
+      MODEL_CONFIG_STORAGE_KEY,
+      JSON.stringify({
+        provider: normalizedProvider,
+        model: normalizedModel,
+        apiKey: apiKey.value.trim(),
+      }),
+    );
+    model.value = normalizedModel;
+    configSavedMessage.value = '模型配置已保存到本机';
   }
 
   async function sendText() {
@@ -51,7 +71,7 @@ export const useQuickEntryStore = defineStore('quickEntry', () => {
     try {
       const result = await parseQuickEntryText({
         rawText,
-        currentDate: new Date().toISOString(),
+        currentDate: toInputDateTime(new Date()),
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai',
         modelConfig: {
           provider: provider.value,
@@ -100,17 +120,44 @@ export const useQuickEntryStore = defineStore('quickEntry', () => {
     provider,
     model,
     apiKey,
+    configSavedMessage,
     currentResult,
     messages,
     modelOptions,
     canSend,
     providers: AI_MODEL_PROVIDERS,
     setProvider,
+    saveModelConfig,
     sendText,
     fillForm,
     updateResultDraft,
   };
 });
+
+function loadSavedModelConfig(): { provider: AiProviderKey; model: string; apiKey: string } {
+  const fallbackProvider = DEFAULT_AI_PROVIDER;
+  const fallback = {
+    provider: fallbackProvider,
+    model: getDefaultModelForProvider(fallbackProvider),
+    apiKey: '',
+  };
+
+  try {
+    const rawValue = localStorage.getItem(MODEL_CONFIG_STORAGE_KEY);
+    if (!rawValue) return fallback;
+    const parsed = JSON.parse(rawValue) as Partial<{ provider: AiProviderKey; model: string; apiKey: string }>;
+    const nextProvider = parsed.provider && getModelsForProvider(parsed.provider).length > 0 ? parsed.provider : fallback.provider;
+    const modelOptions = getModelsForProvider(nextProvider);
+    const nextModel = parsed.model && modelOptions.some((item) => item.key === parsed.model) ? parsed.model : getDefaultModelForProvider(nextProvider);
+    return {
+      provider: nextProvider,
+      model: nextModel,
+      apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
+    };
+  } catch {
+    return fallback;
+  }
+}
 
 function nextMessageId(): string {
   messageSequence += 1;

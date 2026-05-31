@@ -680,7 +680,7 @@ textarea:disabled {
 
 .quick-config-toggle {
   width: 100%;
-  min-height: 48px;
+  min-height: 40px;
   border: 0;
   background: #fff;
   color: var(--color-text);
@@ -701,19 +701,43 @@ textarea:disabled {
 
 .quick-config-body {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  padding: 0 14px 14px;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.4fr) auto;
+  gap: 8px;
+  padding: 10px 12px 12px;
   border-top: 1px solid var(--color-border);
-  padding-top: 14px;
+}
+
+.quick-config-body label {
+  font-size: 12px;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.quick-config-body input,
+.quick-config-body select {
+  min-height: 34px;
+  margin-top: 3px;
+  font-size: 14px;
+}
+
+.quick-config-save {
+  align-self: end;
+  min-height: 34px;
+  padding-inline: 12px;
 }
 
 .quick-config-note {
-  align-self: end;
+  grid-column: 1 / -1;
   margin-bottom: 0;
   color: var(--color-muted);
   font-size: 12px;
   line-height: 1.45;
+}
+
+.quick-config-note span {
+  display: inline-block;
+  margin-left: 8px;
+  color: var(--color-success);
 }
 
 .quick-chat-panel {

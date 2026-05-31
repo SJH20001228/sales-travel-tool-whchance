@@ -9,6 +9,7 @@ defineProps<{
   model: string;
   apiKey: string;
   modelOptions: AiModelOption[];
+  savedMessage: string;
 }>();
 
 defineEmits<{
@@ -16,6 +17,7 @@ defineEmits<{
   'update:provider': [value: string];
   'update:model': [value: string];
   'update:apiKey': [value: string];
+  save: [];
 }>();
 </script>
 
@@ -46,7 +48,11 @@ defineEmits<{
         API Key
         <input :value="apiKey" type="password" placeholder="填写后直接使用 AI 解析" autocomplete="off" @input="$emit('update:apiKey', ($event.target as HTMLInputElement).value)" />
       </label>
-      <p class="quick-config-note">无 Key 使用规则；有 Key 直接调用 AI。API Key 仅保存在当前页面内存中。</p>
+      <button class="secondary-button quick-config-save" type="button" @click="$emit('save')">保存</button>
+      <p class="quick-config-note">
+        无 Key 使用规则；有 Key 直接调用 AI。保存后写入本机 localStorage。
+        <span v-if="savedMessage">{{ savedMessage }}</span>
+      </p>
     </div>
   </section>
 </template>

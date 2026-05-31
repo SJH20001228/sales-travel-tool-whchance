@@ -48,6 +48,13 @@ describe('quick entry rule parser', () => {
     expect(parseDate('5月27日打车', currentDate)).toBe('2026-05-27T10:00');
   });
 
+  it('uses the current local time when only the date is described', () => {
+    expect(parseDate('昨天打车', '2026-05-31T18:35')).toBe('2026-05-30T18:35');
+    expect(jsonToQuickEntryCandidate({ type: 'business', date: '2026-05-30' }, '2026-05-31T18:35')).toMatchObject({
+      date: '2026-05-30T18:35',
+    });
+  });
+
   it('extracts route and non-route location', async () => {
     const taxi = await parseText('昨天弋阳项目打车，从武汉站到客户现场，50 元');
     expect(taxi.draft.origin).toBe('武汉站');

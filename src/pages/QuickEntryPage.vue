@@ -6,7 +6,7 @@ import QuickComposer from '../components/quick/QuickComposer.vue';
 import { useQuickEntryStore } from '../stores/quickEntryStore';
 
 const store = useQuickEntryStore();
-const { inputText, loading, configOpen, provider, model, apiKey, messages, modelOptions, canSend } = storeToRefs(store);
+const { inputText, loading, configOpen, provider, model, apiKey, configSavedMessage, messages, modelOptions, canSend } = storeToRefs(store);
 </script>
 
 <template>
@@ -18,9 +18,11 @@ const { inputText, loading, configOpen, provider, model, apiKey, messages, model
       :model="model"
       :api-key="apiKey"
       :model-options="modelOptions"
+      :saved-message="configSavedMessage"
       @update:provider="store.setProvider"
       @update:model="model = $event"
       @update:api-key="apiKey = $event"
+      @save="store.saveModelConfig"
     />
 
     <section class="quick-chat-panel">
