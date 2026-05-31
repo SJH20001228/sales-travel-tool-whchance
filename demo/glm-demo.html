@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GLM 报销结构化 Demo</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      body {
+        margin: 24px;
+        background: #f7f8fa;
+        color: #1f2937;
+      }
+      .wrap {
+        max-width: 900px;
+        margin: 0 auto;
+        display: grid;
+        gap: 12px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 12px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 120px;
+        resize: vertical;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        padding: 10px;
+        font-size: 14px;
+        box-sizing: border-box;
+      }
+      button {
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 6px;
+        border: 1px solid #2563eb;
+        background: #2563eb;
+        color: #fff;
+        cursor: pointer;
+      }
+      button[disabled] {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .hint {
+        color: #6b7280;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>GLM-4-Flash 报销结构化 Demo</h1>
+      <section class="card">
+        <p class="hint">输入一句话，点击“解析”。只测试输入和输出效果，不含其它业务 UI。</p>
+        <textarea id="input" placeholder="例如：今天打车从武汉站到客户公司，项目是弋阳全域，花了50元，备注去客户拜访"></textarea>
+        <div class="row">
+          <button id="run">解析</button>
+          <span id="status" class="hint"></span>
+        </div>
+      </section>
+      <section class="card">
+        <strong>模型返回（原始 + 解析）</strong>
+        <pre id="output">{}</pre>
+      </section>
+    </main>
+
+    <script>
+      const inputEl = document.getElementById('input');
+      const runEl = document.getElementById('run');
+      const outputEl = document.getElementById('output');
+      const statusEl = document.getElementById('status');
+
+      runEl.addEventListener('click', async () => {
+        const text = inputEl.value.trim();
+        if (!text) {
+          statusEl.textContent = '请输入测试文本';
+          return;
+        }
+
+        runEl.disabled = true;
+        statusEl.textContent = '解析中...';
+        outputEl.textContent = '{}';
+
+        try {
+          const response = await fetch('/api/parse', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ text }),
+          });
+          const data = await response.json();
+          outputEl.textContent = JSON.stringify(data, null, 2);
+          statusEl.textContent = response.ok ? '完成' : '失败';
+        } catch (error) {
+          outputEl.textContent = JSON.stringify({ error: String(error) }, null, 2);
+          statusEl.textContent = '请求异常';
+        } finally {
+          runEl.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

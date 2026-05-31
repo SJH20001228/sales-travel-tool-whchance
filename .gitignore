@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+coverage/
+.vite/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Capacitor / Android local and generated files
+android/local.properties
+android/.gradle/
+android/**/build/
+android/**/.cxx/
+android/**/*.apk
+android/**/*.aab
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
