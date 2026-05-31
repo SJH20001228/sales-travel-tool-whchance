@@ -109,16 +109,16 @@ async function handleExport() {
     if (records.value.length > 0 && !monthArchived.value && window.confirm('导出完成，是否将本月记录标记为已提交？')) {
       await store.markCurrentMonthSubmitted();
     }
-  } catch {
-    window.alert('导出失败：手机内存可能不足，请先减少附件数量或分月导出。');
+  } catch (error) {
+    window.alert(`导出失败：${error instanceof Error ? error.message : '请稍后重试'}`);
   }
 }
 
 async function handleBackup() {
   try {
     await store.backupAll();
-  } catch {
-    window.alert('备份失败：手机内存可能不足，请先减少附件数量后重试。');
+  } catch (error) {
+    window.alert(`备份失败：${error instanceof Error ? error.message : '请稍后重试'}`);
   }
 }
 

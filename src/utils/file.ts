@@ -34,9 +34,10 @@ export async function downloadBlob(blob: Blob, fileName: string): Promise<void> 
 export async function downloadBase64File(base64: string, fileName: string, mimeType = 'application/octet-stream'): Promise<void> {
   if (Capacitor.isNativePlatform()) {
     const result = await Filesystem.writeFile({
-      path: fileName,
+      path: `exports/${fileName}`,
       data: base64,
-      directory: Directory.Documents,
+      directory: Directory.Cache,
+      recursive: true,
     });
     await Share.share({ title: fileName, url: result.uri, dialogTitle: '导出文件' });
     return;
