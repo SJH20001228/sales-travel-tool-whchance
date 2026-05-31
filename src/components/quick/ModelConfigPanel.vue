@@ -1,0 +1,52 @@
+<script setup lang="ts">
+import { Bot, ChevronDown, ChevronUp } from '@lucide/vue';
+import type { AiModelOption, AiModelProvider } from '../../services/aiModelService';
+
+defineProps<{
+  open: boolean;
+  providers: AiModelProvider[];
+  provider: string;
+  model: string;
+  apiKey: string;
+  modelOptions: AiModelOption[];
+}>();
+
+defineEmits<{
+  'update:open': [value: boolean];
+  'update:provider': [value: string];
+  'update:model': [value: string];
+  'update:apiKey': [value: string];
+}>();
+</script>
+
+<template>
+  <section class="quick-config-panel">
+    <button class="quick-config-toggle" type="button" @click="$emit('update:open', !open)">
+      <span>
+        <Bot :size="20" />
+        模型配置
+      </span>
+      <ChevronUp v-if="open" :size="18" />
+      <ChevronDown v-else :size="18" />
+    </button>
+    <div v-if="open" class="quick-config-body">
+      <label>
+        模型品牌
+        <select :value="provider" @change="$emit('update:provider', ($event.target as HTMLSelectElement).value)">
+          <option v-for="item in providers" :key="item.key" :value="item.key">{{ item.label }}</option>
+        </select>
+      </label>
+      <label>
+        模型
+        <select :value="model" @change="$emit('update:model', ($event.target as HTMLSelectElement).value)">
+          <option v-for="item in modelOptions" :key="item.key" :value="item.key">{{ item.label }}</option>
+        </select>
+      </label>
+      <label>
+        API Key
+        <input :value="apiKey" type="password" placeholder="填写后在缺字段时尝试 AI 补全" autocomplete="off" @input="$emit('update:apiKey', ($event.target as HTMLInputElement).value)" />
+      </label>
+      <p class="quick-config-note">规则优先；API Key 仅保存在当前页面内存中。</p>
+    </div>
+  </section>
+</template>

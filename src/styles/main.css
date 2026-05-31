@@ -658,6 +658,225 @@ textarea:disabled {
   gap: 10px;
 }
 
+.quick-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-height: calc(100vh - 178px);
+}
+
+.quick-config-panel,
+.quick-chat-panel {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-card);
+}
+
+.quick-config-panel {
+  display: grid;
+  overflow: hidden;
+}
+
+.quick-config-toggle {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  background: #fff;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 14px;
+}
+
+.quick-config-toggle span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-primary-dark);
+  font-weight: 700;
+}
+
+.quick-config-body {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 14px;
+}
+
+.quick-config-note {
+  align-self: end;
+  margin-bottom: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.quick-chat-panel {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.quick-chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.quick-chat-window {
+  min-height: 430px;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 16px;
+  overflow-y: auto;
+  background: #f7f9fc;
+}
+
+.chat-message {
+  min-width: 0;
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+}
+
+.chat-message.user {
+  justify-content: flex-end;
+}
+
+.chat-avatar {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #eaf2ff;
+  color: var(--color-primary-dark);
+}
+
+.chat-bubble {
+  min-width: 0;
+  max-width: min(460px, 88%);
+  padding: 11px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+.chat-message.user .chat-bubble {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.chat-bubble p {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.chat-bubble p + .quick-draft-card {
+  margin-top: 10px;
+}
+
+.quick-draft-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+.quick-draft-card div {
+  min-width: 0;
+}
+
+.quick-draft-card .quick-draft-wide {
+  grid-column: 1 / -1;
+}
+
+.quick-draft-card label {
+  min-width: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.quick-draft-card input,
+.quick-draft-card select,
+.quick-draft-card textarea {
+  width: 100%;
+  min-height: 38px;
+  margin-top: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.quick-draft-card textarea {
+  min-height: 64px;
+  resize: vertical;
+}
+
+.quick-draft-card span {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.quick-draft-card strong {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.quick-warning-list strong {
+  color: #8a4b00;
+}
+
+.quick-missing-list strong {
+  color: var(--color-danger);
+}
+
+.quick-draft-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-top: 2px;
+}
+
+.quick-composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+  padding: 12px;
+  border-top: 1px solid var(--color-border);
+  background: #fff;
+}
+
+.quick-composer textarea {
+  min-height: 68px;
+  max-height: 150px;
+}
+
 .info-panel {
   padding: 16px;
 }
@@ -674,7 +893,7 @@ textarea:disabled {
   transform: translateX(-50%);
   width: min(720px, 100%);
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   background: rgba(255, 255, 255, 0.96);
   border-top: 1px solid var(--color-border);
   padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
@@ -802,6 +1021,36 @@ textarea:disabled {
 
   .record-amount {
     font-size: 20px;
+  }
+
+  .quick-page {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .quick-chat-panel {
+    grid-template-rows: minmax(320px, 1fr) auto;
+  }
+
+  .quick-config-body {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-chat-window {
+    min-height: 320px;
+  }
+
+  .chat-bubble {
+    max-width: 90%;
+  }
+
+  .quick-draft-card {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-draft-actions,
+  .quick-composer {
+    grid-template-columns: 1fr;
   }
 
   .attachment-controls,

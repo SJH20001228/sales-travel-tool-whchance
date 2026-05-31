@@ -10,6 +10,7 @@ import {
   Download,
   FileArchive,
   FileDown,
+  MessageSquare,
   Paperclip,
   Pencil,
   Plus,
@@ -21,6 +22,8 @@ import {
 import { storeToRefs } from 'pinia';
 import { ATTACHMENT_LABELS, EXPENSE_TYPES, STATUS_LABELS } from './domain/constants';
 import type { AttachmentLabel, ExpenseRecord, ExpenseType } from './domain/types';
+import type { QuickEntryRequiredField } from './domain/quickEntry';
+import QuickEntryPage from './pages/QuickEntryPage.vue';
 import { useReimbursementStore } from './stores/reimbursementStore';
 import { addMonths, formatDayKey, getMonthDays, monthKeyToLabel } from './utils/date';
 import { formatMoney, sumAmounts } from './utils/money';
@@ -41,6 +44,7 @@ const {
   monthArchived,
   loading,
   toast,
+  quickDraftMissingFields,
   visibleRecords,
   monthTotal,
   selectedDayRecords,
@@ -55,6 +59,15 @@ const deleteDialog = reactive<{ open: boolean; record: ExpenseRecord | null }>({
 const typeTotals = computed(() =>
   Object.fromEntries(EXPENSE_TYPES.map((type) => [type.key, sumAmounts(records.value.filter((record) => record.type === type.key))])),
 );
+const quickMissingFieldLabels: Record<QuickEntryRequiredField, string> = {
+  type: '报销类型',
+  date: '日期',
+  amount: '金额',
+  origin: '始发地',
+  destination: '目的地',
+  location: '地点',
+};
+const quickMissingFieldsText = computed(() => quickDraftMissingFields.value.map((field) => quickMissingFieldLabels[field]).join('、'));
 
 const calendarCells = computed(() => getMonthDays(currentMonth.value));
 const todayKey = formatDayKey(new Date());
@@ -189,7 +202,7 @@ async function confirmDelete() {
     </header>
 
     <main>
-      <section class="summary-panel">
+      <section v-if="currentTab !== 'quick'" class="summary-panel">
         <div>
           <span>本月合计</span>
           <strong>{{ formatMoney(monthTotal) }}</strong>
@@ -224,6 +237,10 @@ async function confirmDelete() {
             <button v-if="editingRecordId" type="button" class="text-button" @click="store.cancelEdit">
               <X :size="16" />取消
             </button>
+          </div>
+
+          <div v-if="quickDraftMissingFields.length" class="notice">
+            速记草稿还缺少：{{ quickMissingFieldsText }}。请补充后再保存。
           </div>
 
           <label>
@@ -471,6 +488,8 @@ async function confirmDelete() {
         </section>
       </section>
 
+      <QuickEntryPage v-else-if="currentTab === 'quick'" />
+
       <section v-else class="page-stack">
         <div class="data-actions">
           <button class="primary-button" :disabled="loading" @click="handleExport">
@@ -504,6 +523,9 @@ async function confirmDelete() {
     </main>
 
     <nav class="bottom-nav">
+      <button :class="{ active: currentTab === 'quick' }" @click="currentTab = 'quick'">
+        <MessageSquare :size="20" />速记
+      </button>
       <button :class="{ active: currentTab === 'record' }" @click="currentTab = 'record'">
         <Pencil :size="20" />记录
       </button>

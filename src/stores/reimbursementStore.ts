@@ -18,10 +18,12 @@ import { currentMonthKey, toMonthKey } from '../utils/date';
 import { sumAmounts } from '../utils/money';
 import { createEmptyDraft, draftToRecord, recordToDraft, validateDraft } from '../services/recordService';
 import { exportBackup, exportPackage, readBackupSnapshot } from '../services/exportService';
+import type { QuickEntryDraft, QuickEntryRequiredField } from '../domain/quickEntry';
+import { quickEntryDraftToExpenseDraft } from '../domain/quickEntry';
 
 export const useReimbursementStore = defineStore('reimbursement', () => {
   const repository = getRepository();
-  const currentTab = ref<'record' | 'calendar' | 'data'>('record');
+  const currentTab = ref<'record' | 'calendar' | 'quick' | 'data'>('quick');
   const currentMonth = ref(currentMonthKey());
   const activeType = ref<ExpenseType>('taxi');
   const records = ref<ExpenseRecord[]>([]);
@@ -34,6 +36,7 @@ export const useReimbursementStore = defineStore('reimbursement', () => {
   const monthArchived = ref(false);
   const loading = ref(false);
   const toast = ref('');
+  const quickDraftMissingFields = ref<QuickEntryRequiredField[]>([]);
 
   const activeTypeConfig = computed(() => EXPENSE_TYPES.find((item) => item.key === activeType.value)!);
   const visibleRecords = computed(() => records.value.filter((record) => record.type === activeType.value));
@@ -81,6 +84,7 @@ export const useReimbursementStore = defineStore('reimbursement', () => {
 
   function setActiveType(type: ExpenseType) {
     activeType.value = type;
+    quickDraftMissingFields.value = [];
     cancelEdit();
     draft.value = createEmptyDraft(type);
   }
@@ -111,6 +115,7 @@ export const useReimbursementStore = defineStore('reimbursement', () => {
     else await loadMonth(currentMonth.value);
     activeType.value = record.type;
     draft.value = createEmptyDraft(record.type);
+    quickDraftMissingFields.value = [];
     showToast(existing ? '修改已保存' : '记录已添加');
   }
 
@@ -129,7 +134,23 @@ export const useReimbursementStore = defineStore('reimbursement', () => {
   function cancelEdit() {
     editingRecordId.value = null;
     pendingAttachments.value = [];
+    quickDraftMissingFields.value = [];
     draft.value = createEmptyDraft(activeType.value);
+  }
+
+  function fillDraftFromQuickEntry(quickDraft: QuickEntryDraft) {
+    if (monthArchived.value) {
+      showToast('该月份已归档，请先取消归档');
+      return;
+    }
+    editingRecordId.value = null;
+    expandedRecordId.value = null;
+    pendingAttachments.value = [];
+    activeType.value = quickDraft.type;
+    draft.value = quickEntryDraftToExpenseDraft(quickDraft);
+    quickDraftMissingFields.value = quickDraft.missingFields;
+    currentTab.value = 'record';
+    showToast(quickDraft.missingFields.length > 0 ? '已填入表单，请补充缺失字段' : '已填入表单，请确认后保存');
   }
 
   async function deleteRecord(record: ExpenseRecord) {
@@ -332,6 +353,7 @@ export const useReimbursementStore = defineStore('reimbursement', () => {
     monthArchived,
     loading,
     toast,
+    quickDraftMissingFields,
     visibleRecords,
     monthTotal,
     selectedDayRecords,
@@ -342,6 +364,7 @@ export const useReimbursementStore = defineStore('reimbursement', () => {
     saveDraft,
     startEdit,
     cancelEdit,
+    fillDraftFromQuickEntry,
     deleteRecord,
     toggleArchive,
     addAttachment,
